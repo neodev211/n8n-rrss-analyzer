@@ -1,0 +1,82 @@
+services:
+  # Servicio Web de n8n
+  - type: web
+    name: n8n-service
+    runtime: image
+    image:
+      url: docker.io/n8nio/n8n:latest
+    region: oregon  # Cambia a tu región preferida
+    plan: free  # Comienza gratis
+    healthCheckPath: /healthz
+    autoDeploy: true
+    
+    envVars:
+      # Tipo de base de datos
+      - key: DB_TYPE
+        value: postgresdb
+      
+      # Conexión a PostgreSQL (se auto-configura desde la BD)
+      - key: DB_POSTGRESDB_DATABASE
+        fromDatabase:
+          name: n8n-db
+          property: database
+      
+      - key: DB_POSTGRESDB_HOST
+        fromDatabase:
+          name: n8n-db
+          property: host
+      
+      - key: DB_POSTGRESDB_PORT
+        fromDatabase:
+          name: n8n-db
+          property: port
+      
+      - key: DB_POSTGRESDB_USER
+        fromDatabase:
+          name: n8n-db
+          property: user
+      
+      - key: DB_POSTGRESDB_PASSWORD
+        fromDatabase:
+          name: n8n-db
+          property: password
+      
+      # Autenticación básica
+      - key: N8N_BASIC_AUTH_ACTIVE
+        value: "true"
+      
+      - key: N8N_BASIC_AUTH_USER
+        sync: false  # Se pedirá durante el setup
+      
+      - key: N8N_BASIC_AUTH_PASSWORD
+        sync: false  # Se pedirá durante el setup
+      
+      # Clave de encriptación (se genera automáticamente)
+      - key: N8N_ENCRYPTION_KEY
+        generateValue: true
+      
+      # Puerto (n8n usa 5678 por defecto)
+      - key: PORT
+        value: "5678"
+      
+      # Configuración de zona horaria
+      - key: GENERIC_TIMEZONE
+        value: America/Lima
+      
+      - key: TZ
+        value: America/Lima
+      
+      # URL del webhook (se configura después del deploy)
+      - key: WEBHOOK_URL
+        sync: false
+      
+      # Nivel de logs
+      - key: N8N_LOG_LEVEL
+        value: info
+
+# Base de datos PostgreSQL
+databases:
+  - name: n8n-db
+    databaseName: n8n
+    plan: free  # 30 días gratis, luego $7/mes
+    region: oregon  # Misma región que el web service
